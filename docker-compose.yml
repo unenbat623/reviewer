@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lifereview
+      POSTGRES_PASSWORD: lifereview
+      POSTGRES_DB: lifereview
+    ports:
+      - "5442:5432"  # 5442 on host to avoid clashes with other local stacks
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lifereview"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6390:6379"  # 6390 on host to avoid clashes with other local stacks
+
+  # Full-stack profile: docker compose --profile app up --build
+  api:
+    profiles: ["app"]
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://lifereview:lifereview@postgres:5432/lifereview
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production-please!!}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    profiles: ["app"]
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  uploads:
