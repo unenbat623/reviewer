@@ -46,24 +46,27 @@ async def lifespan(app: FastAPI):
     # (categories, items, users, reviews, communities, battles + poster images).
     if os.environ.get("SEED_DEMO") == "1":
         from app.core.db import SessionLocal
-        from app.modules.catalog.models import Category
+        from app.modules.catalog.models import Category, Item
 
         with SessionLocal() as db:
             empty = db.query(Category).count() == 0
-        if empty:
-            def _seed() -> None:
+            missing_images = db.query(Item).filter(Item.image_url.is_(None)).count() > 0
+
+        if empty or missing_images:
+            def _seed(run_full: bool) -> None:
                 try:
                     import seed
                     import seed_social
                     import update_images
 
-                    seed.main()
-                    seed_social.main()
-                    update_images.main()
+                    if run_full:
+                        seed.main()
+                        seed_social.main()
+                    update_images.main()  # idempotent; retries items still missing art
                 except Exception as exc:  # demo data must never take the API down
                     print(f"demo seed failed: {exc}")
 
-            threading.Thread(target=_seed, daemon=True).start()
+            threading.Thread(target=_seed, args=(empty,), daemon=True).start()
     yield
 
 
