@@ -28,6 +28,17 @@ async def lifespan(app: FastAPI):
     from app.core.ws import hub
 
     hub.loop = asyncio.get_running_loop()
+
+    # One-shot destructive reset, guarded by an exact token; used to clear an old
+    # unrelated schema when taking over a database. Unset the var after it runs.
+    if os.environ.get("WIPE_DB") == "lifeos-2026-08-07" and engine.dialect.name == "postgresql":
+        from sqlalchemy import text
+
+        with engine.begin() as conn:
+            conn.execute(text("DROP SCHEMA public CASCADE"))
+            conn.execute(text("CREATE SCHEMA public"))
+        print("WIPE_DB: dropped and recreated public schema")
+
     # Dev convenience; production uses Alembic migrations instead.
     Base.metadata.create_all(engine)
 
