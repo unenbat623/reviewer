@@ -2,6 +2,8 @@
 
 Universal review platform — one passport for everything you experience: movies, anime, books, games, restaurants, travel, products, and more.
 
+**Live:** https://lifereview.vercel.app (frontend, Vercel) · https://api-production-1b628.up.railway.app (API, Railway — docs at `/docs`)
+
 Full design dossier (architecture, schema, roadmap): see the published design doc, or `docs/` as it grows.
 
 ## Stack
