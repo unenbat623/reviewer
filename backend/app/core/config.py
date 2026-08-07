@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
 
@@ -13,6 +14,16 @@ class Settings(BaseSettings):
     # Bayesian shrinkage prior: minimum effective votes and global prior mean
     rating_prior_count: int = 10
     rating_prior_mean: float = 3.6
+
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_db_scheme(cls, v: str) -> str:
+        # Hosting providers hand out postgres:// URLs; SQLAlchemy needs the psycopg driver spelled out
+        if v.startswith("postgres://"):
+            v = "postgresql://" + v[len("postgres://"):]
+        if v.startswith("postgresql://"):
+            v = "postgresql+psycopg://" + v[len("postgresql://"):]
+        return v
 
     class Config:
         env_file = ".env"

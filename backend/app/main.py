@@ -22,12 +22,37 @@ from app.modules.social.router import router as social_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     import asyncio
+    import os
+    import threading
 
     from app.core.ws import hub
 
     hub.loop = asyncio.get_running_loop()
     # Dev convenience; production uses Alembic migrations instead.
     Base.metadata.create_all(engine)
+
+    # SEED_DEMO=1: populate an empty database with demo data on first boot
+    # (categories, items, users, reviews, communities, battles + poster images).
+    if os.environ.get("SEED_DEMO") == "1":
+        from app.core.db import SessionLocal
+        from app.modules.catalog.models import Category
+
+        with SessionLocal() as db:
+            empty = db.query(Category).count() == 0
+        if empty:
+            def _seed() -> None:
+                try:
+                    import seed
+                    import seed_social
+                    import update_images
+
+                    seed.main()
+                    seed_social.main()
+                    update_images.main()
+                except Exception as exc:  # demo data must never take the API down
+                    print(f"demo seed failed: {exc}")
+
+            threading.Thread(target=_seed, daemon=True).start()
     yield
 
 
