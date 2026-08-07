@@ -62,7 +62,7 @@ def wiki_thumb(client: httpx.Client, title: str) -> str | None:
             },
         )
         if r.status_code == 429:
-            time.sleep(5 * (attempt + 1))
+            time.sleep(15 * (attempt + 1))
             continue
         r.raise_for_status()
         pages = r.json().get("query", {}).get("pages", {})
@@ -93,7 +93,7 @@ def main() -> None:
                 continue
             url = None
             for title in WIKI_TITLES.get(item.slug, []):
-                time.sleep(1.2)  # stay under Wikipedia rate limits
+                time.sleep(4)  # stay under Wikipedia rate limits (shared hosting IPs throttle hard)
                 url = wiki_thumb(client, title)
                 if url and verify(client, url):
                     break
