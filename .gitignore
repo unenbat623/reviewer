@@ -1,16 +1,5 @@
-# Python
-backend/.venv/
-__pycache__/
-*.pyc
-backend/*.db
-backend/.env
-backend/uploads/
-
-# Node
 node_modules/
-apps/web/.next/
-apps/web/.env*.local
+.wrangler/
+.dev.vars*
 *.tsbuildinfo
-
-# Misc
 .DS_Store

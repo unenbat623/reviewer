@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { API_URL, authHeaders, currentUser, type User } from "@/lib/api";
+import { API_URL, errorText, authHeaders, currentUser, type User } from "@/lib/api";
 import type { Community } from "../page";
 
 type Poll = { options: string[]; counts: number[]; total: number; my_vote: number | null };
@@ -29,14 +29,20 @@ export default function HubPage() {
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [form, setForm] = useState({ kind: "discussion", title: "", body: "", options: "" });
   const [error, setError] = useState<string | null>(null);
+  const [missing, setMissing] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    fetch(`${API_URL}/communities/${slug}`, { headers: authHeaders() })
-      .then((r) => r.json())
-      .then(setHub);
-    fetch(`${API_URL}/communities/${slug}/posts`, { headers: authHeaders() })
-      .then((r) => r.json())
-      .then(setPosts);
+    const get = async (path: string) => {
+      const r = await fetch(`${API_URL}/communities/${slug}${path}`, { headers: authHeaders() });
+      if (!r.ok) throw new Error(r.status === 404 ? "Community not found" : "Failed to load");
+      return r.json();
+    };
+    Promise.all([get(""), get("/posts")])
+      .then(([community, list]) => {
+        setHub(community);
+        setPosts(list);
+      })
+      .catch((e) => setMissing(e.message));
   }, [slug]);
   useEffect(load, [load]);
 
@@ -56,7 +62,7 @@ export default function HubPage() {
     });
     const data = await res.json();
     if (!res.ok)
-      return setError(typeof data.detail === "string" ? data.detail : "Failed to post");
+      return setError(errorText(data, "Failed to post"));
     setForm({ kind: "discussion", title: "", body: "", options: "" });
     setPosts((ps) => [data, ...(ps ?? [])]);
   }
@@ -73,6 +79,8 @@ export default function HubPage() {
       setPosts((ps) => ps?.map((p) => (p.id === updated.id ? updated : p)) ?? null);
     }
   }
+
+  if (missing) return <p className="text-center text-sm text-muted">{missing}</p>;
 
   const input = "rounded-lg border border-line bg-paper px-3 py-2 text-sm";
 

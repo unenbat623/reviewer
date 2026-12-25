@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { API_URL, api, authHeaders, type Item } from "@/lib/api";
+import { API_URL, errorText, api, authHeaders, type Item } from "@/lib/api";
 import { RatingInput } from "@/components/RatingStars";
 
 function Composer() {
@@ -38,7 +38,7 @@ function Composer() {
         });
         if (res.status === 401) return void (location.href = "/login");
         const data = await res.json();
-        if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Upload failed");
+        if (!res.ok) throw new Error(errorText(data, "Upload failed"));
         setPhotos((p) => [...p, data.url]);
       }
     } catch (err) {
@@ -80,7 +80,7 @@ function Composer() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Failed — are you signed in?");
+      if (!res.ok) throw new Error(errorText(data, "Failed — are you signed in?"));
       router.push("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");

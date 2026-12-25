@@ -3,27 +3,46 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "dev": "vite dev",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint",
+    "test": "vitest run --config vitest.config.ts",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate": "wrangler d1 migrations apply DB --remote",
+    "db:sample:local": "wrangler d1 execute DB --local --file seed/sample.sql",
+    "db:sample:remove:local": "wrangler d1 execute DB --local --file seed/remove-sample.sql",
+    "deploy": "tsc --noEmit && vite build && wrangler deploy"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@radix-ui/react-dialog": "^1.1.23",
     "@radix-ui/react-tabs": "^1.1.21",
+    "hono": "^4.13.28",
     "motion": "^13.0.0",
-    "next": "16.3.0",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
     "eslint": "^9",
-    "eslint-config-next": "16.3.0",
+    "eslint-config-next": "^16.5.1",
+    "react-server-dom-webpack": "^19.3.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
-  }
+    "typescript": "^5",
+    "vinext": "1.4.9",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4"
+  },
+  "type": "module"
 }

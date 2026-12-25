@@ -1,15 +1,18 @@
 import Link from "next/link";
-import { api, type Item, type Review } from "@/lib/api";
+import { type Item, type Review } from "@/lib/api";
+import { serverApi } from "@/lib/server-api";
 import { RatingStars } from "@/components/RatingStars";
 import { ReviewCard } from "@/components/ReviewCard";
 import { DigestCard } from "@/components/DigestCard";
 import { MapCard } from "@/components/MapCard";
 import { SaveToListButton } from "@/components/SaveToListButton";
 
-export default async function ItemPage({ params }: PageProps<"/i/[category]/[slug]">) {
+export const dynamic = "force-dynamic";
+
+export default async function ItemPage({ params }: { params: Promise<{ category: string; slug: string }> }) {
   const { category, slug } = await params;
-  const item = await api<Item>(`/items/${category}/${slug}`);
-  const reviews = await api<Review[]>(`/items/${item.id}/reviews?sort=top`);
+  const item = await serverApi<Item>(`/items/${category}/${slug}`);
+  const reviews = await serverApi<Review[]>(`/items/${item.id}/reviews?sort=top`);
   const s = item.stats;
   const hist = s?.rating_histogram ?? [0, 0, 0, 0, 0];
   const maxBar = Math.max(...hist, 1);

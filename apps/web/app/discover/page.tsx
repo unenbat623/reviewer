@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { api, type Category, type Item } from "@/lib/api";
+import { type Category, type Item } from "@/lib/api";
+import { serverApi } from "@/lib/server-api";
 import { RatingStars } from "@/components/RatingStars";
 
 const SHELF_CATEGORIES = ["movies", "anime", "games", "restaurants", "travel", "books"];
@@ -34,15 +35,17 @@ function ShelfCard({ item, delay }: { item: Item; delay: number }) {
   );
 }
 
+export const dynamic = "force-dynamic";
+
 export default async function DiscoverPage() {
   const [categories, top] = await Promise.all([
-    api<Category[]>("/categories"),
-    api<Item[]>("/items?sort=top&limit=8"),
+    serverApi<Category[]>("/categories"),
+    serverApi<Item[]>("/items?sort=top&limit=8"),
   ]);
   const featured = top.find((i) => i.image_url) ?? top[0];
   const shelfCats = categories.filter((c) => SHELF_CATEGORIES.includes(c.slug));
   const shelves = await Promise.all(
-    shelfCats.map((c) => api<Item[]>(`/items?category=${c.slug}&sort=top&limit=10`))
+    shelfCats.map((c) => serverApi<Item[]>(`/items?category=${c.slug}&sort=top&limit=10`))
   );
 
   return (
@@ -78,9 +81,11 @@ export default async function DiscoverPage() {
             <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
           </span>
           <span className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-            <span className="mb-2 inline-flex rotate-[-1.5deg] rounded border border-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-gold">
-              #1 on LifeReview
-            </span>
+            {featured.stats?.weighted_rating != null && (
+              <span className="mb-2 inline-flex rotate-[-1.5deg] rounded border border-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-gold">
+                #1 on LifeReview
+              </span>
+            )}
             <span className="block font-display text-3xl text-white sm:text-4xl" style={{ textWrap: "balance" }}>
               {featured.name}
             </span>

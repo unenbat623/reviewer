@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { API_URL, authHeaders } from "@/lib/api";
+import { API_URL, errorText, authHeaders } from "@/lib/api";
 
 type Result = { source: string; imported: number; created_items: number; skipped: number };
 
@@ -31,7 +31,7 @@ export default function ImportPage() {
       const res = await fetch(`${API_URL}/imports`, { method: "POST", headers: authHeaders(), body: fd });
       if (res.status === 401) return void (location.href = "/login");
       const data = await res.json();
-      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Import failed");
+      if (!res.ok) throw new Error(errorText(data, "Import failed"));
       setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Import failed");

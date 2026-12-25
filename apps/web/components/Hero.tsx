@@ -85,7 +85,8 @@ export function Hero({ items }: { items: Item[] }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.image_url!} alt="" className="aspect-[3/4] w-full object-cover" />
               <span className="absolute bottom-1.5 left-2 right-2 truncate text-[10px] font-semibold text-white [text-shadow:0_1px_4px_rgb(0_0_0/0.8)]">
-                ★ {item.stats?.weighted_rating?.toFixed(1)} · {item.name}
+                {item.stats?.weighted_rating != null && `★ ${item.stats.weighted_rating.toFixed(1)} · `}
+                {item.name}
               </span>
               <span className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/70 to-transparent" style={{ zIndex: -1 }} />
             </motion.div>

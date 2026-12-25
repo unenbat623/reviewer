@@ -1,11 +1,14 @@
-import { api, type Category, type Item } from "@/lib/api";
+import { type Category, type Item } from "@/lib/api";
+import { serverApi } from "@/lib/server-api";
 import { ItemCard } from "@/components/ItemCard";
 
-export default async function CategoryPage({ params }: PageProps<"/c/[category]">) {
+export const dynamic = "force-dynamic";
+
+export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   const [categories, items] = await Promise.all([
-    api<Category[]>("/categories"),
-    api<Item[]>(`/items?category=${category}&sort=top&limit=48`),
+    serverApi<Category[]>("/categories"),
+    serverApi<Item[]>(`/items?category=${category}&sort=top&limit=48`),
   ]);
   const cat = categories.find((c) => c.slug === category);
 

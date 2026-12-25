@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     "One passport for every film, trip, meal, game, and book in your life. Review anything, build your Life Passport.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${grotesk.variable} h-full antialiased`}>
       <body className="min-h-full">

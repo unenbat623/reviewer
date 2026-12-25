@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { serverApi } from "@/lib/server-api";
 
 type Digest = {
   top_pros: [string, number][];
@@ -11,7 +11,7 @@ type Digest = {
 export async function DigestCard({ itemId }: { itemId: string }) {
   let d: Digest;
   try {
-    d = await api<Digest>(`/items/${itemId}/digest`);
+    d = await serverApi<Digest>(`/items/${itemId}/digest`);
   } catch {
     return null;
   }

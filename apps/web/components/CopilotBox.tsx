@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { API_URL, authHeaders, currentUser, type Item } from "@/lib/api";
+import { API_URL, errorText, authHeaders, currentUser, type Item } from "@/lib/api";
 
 /* Renders the answer's markdown links [Name](/i/cat/slug) as real links; everything else as text. */
 function AnswerText({ text }: { text: string }) {
@@ -53,7 +53,7 @@ export function CopilotBox() {
         body: JSON.stringify({ question }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Copilot failed");
+      if (!res.ok) throw new Error(errorText(data, "Copilot failed"));
       setAnswer(data.answer);
       setItems(data.items ?? []);
     } catch (err) {

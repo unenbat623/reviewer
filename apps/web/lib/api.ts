@@ -1,4 +1,5 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/v1";
+/** The API is served by the same Worker as the pages. */
+export const API_URL = "/v1";
 
 export type Category = { id: number; slug: string; name: string; icon: string | null };
 export type Stats = {
@@ -82,11 +83,17 @@ export type Collection = {
   entries?: CollectionEntry[];
 };
 
+/** The API answers with a sentence, or with a list of invalid fields. */
+export function errorText(data: { detail?: unknown }, fallback: string): string {
+  if (typeof data.detail === "string") return data.detail;
+  const issue = Array.isArray(data.detail) ? (data.detail[0] as { loc?: unknown[]; msg?: string }) : undefined;
+  return issue?.msg ? `${String(issue.loc?.[1] ?? "").replaceAll("_", " ")}: ${issue.msg}` : fallback;
+}
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, { cache: "no-store", ...init });
   if (!res.ok) {
-    const detail = await res.json().catch(() => ({}));
-    throw new Error(detail.detail ?? `Request failed (${res.status})`);
+    throw new Error(errorText(await res.json().catch(() => ({})), `Request failed (${res.status})`));
   }
   return res.status === 204 ? (undefined as T) : res.json();
 }

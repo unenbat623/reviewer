@@ -1,15 +1,18 @@
-import { api, type Item, type Review } from "@/lib/api";
+import { type Item, type Review } from "@/lib/api";
+import { serverApi } from "@/lib/server-api";
 import { CopilotBox } from "@/components/CopilotBox";
 import { ItemCard } from "@/components/ItemCard";
 import { ReviewCard } from "@/components/ReviewCard";
 
 type SearchResults = { items: Item[]; reviews: Review[] };
 
-export default async function SearchPage({ searchParams }: PageProps<"/search">) {
+export const dynamic = "force-dynamic";
+
+export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const { q } = await searchParams;
   const query = typeof q === "string" ? q.trim() : "";
   const results = query
-    ? await api<SearchResults>(`/search?q=${encodeURIComponent(query)}&limit=20`)
+    ? await serverApi<SearchResults>(`/search?q=${encodeURIComponent(query)}&limit=20`)
     : { items: [], reviews: [] };
 
   return (

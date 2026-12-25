@@ -52,7 +52,7 @@ export function ReviewActions({
   async function toggleComments() {
     setOpen((o) => !o);
     if (comments === null) {
-      const res = await fetch(`${API_URL}/reviews/${reviewId}/comments`);
+      const res = await fetch(`${API_URL}/reviews/${reviewId}/comments`, { headers: authHeaders() });
       if (res.ok) setComments(await res.json());
     }
   }

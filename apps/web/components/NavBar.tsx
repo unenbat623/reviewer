@@ -64,7 +64,8 @@ function useUnread(user: User | null) {
 
     // live pushes over WebSocket; slow polling only as a safety net
     try {
-      ws = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws?token=${token}`);
+      // the token travels as a subprotocol: addresses end up in logs
+      ws = new WebSocket(`${location.origin.replace(/^http/, "ws")}${API_URL}/ws`, ["lifereview", token ?? ""]);
       ws.onmessage = (e) => {
         const data = JSON.parse(e.data);
         if (typeof data.unread === "number") setUnread(data.unread);

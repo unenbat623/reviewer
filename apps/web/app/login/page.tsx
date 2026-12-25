@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { API_URL } from "@/lib/api";
+import { API_URL, errorText } from "@/lib/api";
 
 declare global {
   interface Window {
@@ -70,7 +70,7 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok)
-        return setError(typeof data.detail === "string" ? data.detail : "Google sign-in failed");
+        return setError(errorText(data, "Google sign-in failed"));
       finishAuth(data, router);
     },
     [router]
@@ -100,6 +100,7 @@ export default function LoginPage() {
           });
           setGoogleReady(true);
         };
+        script.onerror = () => setGoogleReady(false);
         document.head.appendChild(script);
       })
       .catch(() => setGoogleReady(false));
@@ -123,7 +124,7 @@ export default function LoginPage() {
         body: JSON.stringify(body),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed");
+      if (!res.ok) throw new Error(errorText(data, "Request failed"));
       finishAuth(data, router);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -294,18 +295,6 @@ export default function LoginPage() {
           </button>
         </form>
       </div>
-
-      <button
-        type="button"
-        onClick={() => {
-          setForm({ ...form, email: "demo@lifereview.app", password: "password123" });
-          switchMode("login");
-        }}
-        className="press mx-auto mt-6 flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs text-muted transition-colors hover:border-accent/50 hover:text-ink"
-      >
-        <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
-        Try the demo — demo@lifereview.app
-      </button>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
-import { API_URL, authHeaders, type User } from "@/lib/api";
+import { API_URL, errorText, authHeaders, type User } from "@/lib/api";
 import { Avatar } from "@/components/Avatar";
 
 export function EditProfile({ user, onSaved }: { user: User; onSaved: (u: User) => void }) {
@@ -19,7 +19,7 @@ export function EditProfile({ user, onSaved }: { user: User; onSaved: (u: User) 
     const res = await fetch(`${API_URL}/media`, { method: "POST", headers: authHeaders(), body: fd });
     const data = await res.json();
     if (res.ok) setAvatarUrl(data.url);
-    else setError(typeof data.detail === "string" ? data.detail : "Upload failed");
+    else setError(errorText(data, "Upload failed"));
   }
 
   async function save(e: React.FormEvent) {
@@ -37,7 +37,7 @@ export function EditProfile({ user, onSaved }: { user: User; onSaved: (u: User) 
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Save failed");
+      if (!res.ok) throw new Error(errorText(data, "Save failed"));
       localStorage.setItem("lr_user", JSON.stringify(data));
       window.dispatchEvent(new Event("lr-auth"));
       onSaved(data);
