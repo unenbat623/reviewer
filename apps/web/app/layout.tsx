@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/NavBar";
@@ -15,10 +15,15 @@ const grotesk = Schibsted_Grotesk({
 });
 
 export const metadata: Metadata = {
+  manifest: "/manifest.json",
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "LifeReview" },
   title: "LifeReview — review everything you experience",
   description:
     "One passport for every film, trip, meal, game, and book in your life. Review anything, build your Life Passport.",
 };
+
+export const viewport: Viewport = { themeColor: "#0F6B5C" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -33,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             LifeReview · your life, reviewed
           </footer>
         </div>
+        <script src="/pwa.js" defer />
       </body>
     </html>
   );

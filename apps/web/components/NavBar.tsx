@@ -127,7 +127,8 @@ export function NavBar() {
     <>
       {/* ================= desktop sidebar ================= */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface/60 px-4 py-6 backdrop-blur-md md:flex">
-        <Link href="/" className="mb-6 px-2 font-display text-[22px] font-semibold text-accent">
+        <Link href="/" className="mb-6 flex items-center gap-2.5 px-2 font-display text-[22px] font-semibold text-accent">
+          <img src="/icon.svg" alt="" className="h-9 w-9" />
           LifeReview
         </Link>
 
@@ -245,7 +246,8 @@ export function NavBar() {
 
       {/* ================= mobile top bar ================= */}
       <header className="sticky top-0 z-30 flex h-13 items-center gap-2 border-b border-line bg-paper/85 px-4 py-2.5 backdrop-blur-md md:hidden">
-        <Link href="/" className="font-display text-lg font-semibold text-accent">
+        <Link href="/" className="flex items-center gap-2 font-display text-lg font-semibold text-accent">
+          <img src="/icon.svg" alt="" className="h-8 w-8" />
           LifeReview
         </Link>
         <div className="ml-auto flex items-center gap-1">

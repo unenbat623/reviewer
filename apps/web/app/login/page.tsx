@@ -156,7 +156,7 @@ export default function LoginPage() {
           <br />
           Review
         </div>
-        <div className="absolute left-1/2 top-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,var(--glow),transparent_65%)]" />
+        <div className="absolute left-1/2 top-1/2 h-[440px] w-[min(440px,100vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,var(--glow),transparent_65%)]" />
       </div>
 
       <div className="rise mb-7 text-center">
